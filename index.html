@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lume Estética — Cuidados faciais e corporais</title>
+  <meta name="description" content="Clínica de estética com cuidados faciais, corporais, depilação e design de sobrancelha. Escolha o serviço, o dia e o horário e agende pelo WhatsApp.">
+  <meta property="og:title" content="Lume Estética — Cuidados faciais e corporais">
+  <meta property="og:description" content="Escolha o serviço, o dia e o horário e agende pelo WhatsApp.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="imagens/hero-clinica.webp">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='%23b76e79'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle' fill='%23fff7f2' font-family='Georgia,serif'%3EL%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilo.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "HealthAndBeautyBusiness",
+    "name": "Lume Estética",
+    "description": "Clínica de estética com cuidados faciais, corporais, depilação e design de sobrancelha.",
+    "openingHoursSpecification": [
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday"], "opens": "09:00", "closes": "19:00" },
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "09:00", "closes": "14:00" }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="pular" href="#servicos">Pular para os serviços</a>
+
+  <div class="faixa-demo" role="note">
+    Projeto demonstrativo de portfólio — marca, preços e horários fictícios.
+  </div>
+
+  <header class="topo" id="topo">
+    <a class="logo" href="#topo" aria-label="Lume Estética — voltar ao início">
+      <span class="logo-simbolo" aria-hidden="true">L</span>
+      <span class="logo-texto">Lume <em>Estética</em></span>
+    </a>
+    <button class="menu-botao" id="menuBotao" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="menu" id="menu" aria-label="Navegação principal">
+      <a href="#servicos">Serviços</a>
+      <a href="#pacotes">Pacotes</a>
+      <a href="#sobre">Sobre</a>
+      <a href="#faq">Dúvidas</a>
+      <a class="menu-cta" href="#agendar">Agendar horário</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="heroTitulo">
+      <div class="hero-imagem" aria-hidden="true"></div>
+      <div class="hero-conteudo">
+        <p class="hero-selo revelar">Cuidado · Calma · Confiança</p>
+        <h1 id="heroTitulo" class="revelar">Sua pele merece<br>um momento <em>só seu</em></h1>
+        <p class="hero-texto revelar">Cuidados faciais e corporais, depilação e design de sobrancelha em um ambiente pensado para você desacelerar. Escolha o serviço, o dia e o horário — o agendamento é pelo WhatsApp, sem complicação.</p>
+        <div class="hero-acoes revelar">
+          <a class="botao botao-primario" href="#agendar">Agendar meu horário</a>
+          <a class="botao botao-secundario" href="#servicos">Ver serviços e preços</a>
+        </div>
+        <ul class="hero-dados revelar">
+          <li><strong>Seg a sex</strong><span>9h às 19h</span></li>
+          <li><strong>Sábado</strong><span>9h às 14h</span></li>
+          <li><strong>Agendamento</strong><span>pelo WhatsApp</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="secao" id="servicos" aria-labelledby="servicosTitulo">
+      <div class="secao-cabecalho revelar">
+        <p class="secao-selo">Nossos cuidados</p>
+        <h2 id="servicosTitulo">Serviços e preços</h2>
+        <p>Transparência desde o primeiro clique: cada cuidado com duração e valor. Toque em um serviço para agendar.</p>
+      </div>
+
+      <div class="filtros" role="group" aria-label="Filtrar serviços por categoria" id="filtros"></div>
+      <p class="resultado-contagem" id="contagem" aria-live="polite"></p>
+      <div class="grade-servicos" id="gradeServicos"></div>
+      <p class="vazio" id="vazio" hidden>Nenhum serviço nesta categoria no momento.</p>
+
+      <p class="nota-secao revelar">Os resultados dos cuidados variam de pessoa para pessoa. Na avaliação, conversamos sobre sua pele, suas expectativas e o plano mais adequado para você.</p>
+    </section>
+
+    <section class="secao secao-pacotes" id="pacotes" aria-labelledby="pacotesTitulo">
+      <div class="secao-cabecalho revelar">
+        <p class="secao-selo">Para cuidar com constância</p>
+        <h2 id="pacotesTitulo">Pacotes</h2>
+        <p>Combinações pensadas para quem quer manter a rotina de cuidados sem pensar em cada agendamento.</p>
+      </div>
+      <div class="grade-pacotes" id="gradePacotes"></div>
+    </section>
+
+    <section class="secao sobre" id="sobre" aria-labelledby="sobreTitulo">
+      <div class="sobre-imagens revelar">
+        <img src="imagens/facial.webp" alt="Cuidado facial suave em ambiente calmo de clínica de estética" loading="lazy" width="900" height="1600">
+        <img src="imagens/sobrancelha.webp" alt="Detalhe de sobrancelha desenhada e olhar sereno" loading="lazy" width="900" height="1600">
+      </div>
+      <div class="sobre-texto revelar">
+        <p class="secao-selo">Sobre a Lume</p>
+        <h2 id="sobreTitulo">Beleza com calma,<br>sem pressa e sem exagero</h2>
+        <p>A Lume nasceu da ideia de que cuidar de si não precisa ser corrido nem complicado. Aqui, cada atendimento começa com uma conversa: entendemos sua rotina, sua pele e o que você espera — e só então indicamos o cuidado certo.</p>
+        <ul class="sobre-lista">
+          <li><strong>Avaliação antes de tudo</strong><span>Nenhum procedimento sem entender sua pele e seu momento.</span></li>
+          <li><strong>Horário só seu</strong><span>Atendimento com hora marcada, sem sala de espera cheia.</span></li>
+          <li><strong>Preço claro</strong><span>Você sabe o valor antes de agendar, sem surpresa no caixa.</span></li>
+        </ul>
+        <a class="botao botao-primario" href="#agendar">Quero agendar</a>
+      </div>
+    </section>
+
+    <section class="secao agendar" id="agendar" aria-labelledby="agendarTitulo">
+      <div class="secao-cabecalho revelar">
+        <p class="secao-selo">Agende em menos de um minuto</p>
+        <h2 id="agendarTitulo">Escolha seu momento</h2>
+        <p>Selecione o serviço, o dia e o horário de preferência. Ao enviar, abrimos o WhatsApp com a mensagem pronta — é só confirmar por lá.</p>
+      </div>
+
+      <form class="form-agendar revelar" id="formAgendar" novalidate>
+        <div class="campo">
+          <label for="campoServico">Serviço</label>
+          <select id="campoServico" required></select>
+        </div>
+        <div class="campo-duplo">
+          <div class="campo">
+            <label for="campoData">Data preferida</label>
+            <input type="date" id="campoData" required>
+          </div>
+          <div class="campo">
+            <label for="campoHorario">Horário preferido</label>
+            <select id="campoHorario" required>
+              <option value="">Escolha…</option>
+            </select>
+          </div>
+        </div>
+        <div class="campo-duplo">
+          <div class="campo">
+            <label for="campoNome">Seu nome</label>
+            <input type="text" id="campoNome" autocomplete="name" placeholder="Como podemos te chamar?">
+          </div>
+          <div class="campo">
+            <label for="campoObs">Observações <span class="opcional">(opcional)</span></label>
+            <input type="text" id="campoObs" placeholder="Ex.: primeira vez, pele sensível…">
+          </div>
+        </div>
+        <p class="form-erro" id="formErro" role="alert" hidden></p>
+        <div class="resumo" id="resumo" aria-live="polite"></div>
+        <button type="submit" class="botao botao-whatsapp">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+          Enviar agendamento pelo WhatsApp
+        </button>
+        <p class="form-nota">O horário é uma preferência: confirmamos a disponibilidade na conversa. Se o dia escolhido não tiver vaga, sugerimos as opções mais próximas.</p>
+      </form>
+    </section>
+
+    <section class="secao" id="horarios" aria-labelledby="horariosTitulo">
+      <div class="secao-cabecalho revelar">
+        <p class="secao-selo">Quando estamos aqui</p>
+        <h2 id="horariosTitulo">Horários de atendimento</h2>
+      </div>
+      <div class="grade-horarios revelar">
+        <div class="cartao-horario"><strong>Segunda a sexta</strong><span>9h às 19h</span></div>
+        <div class="cartao-horario"><strong>Sábado</strong><span>9h às 14h</span></div>
+        <div class="cartao-horario"><strong>Domingo</strong><span>Fechado — dia de descansar</span></div>
+      </div>
+    </section>
+
+    <section class="secao" id="faq" aria-labelledby="faqTitulo">
+      <div class="secao-cabecalho revelar">
+        <p class="secao-selo">Antes de agendar</p>
+        <h2 id="faqTitulo">Perguntas frequentes</h2>
+      </div>
+      <div class="faq revelar">
+        <details>
+          <summary>Preciso fazer avaliação antes do primeiro atendimento?</summary>
+          <p>Recomendamos. A avaliação é uma conversa rápida para entender sua pele, sua rotina e suas expectativas. A partir dela, indicamos o cuidado mais adequado — sem empurrar procedimento que você não precisa.</p>
+        </details>
+        <details>
+          <summary>Como funciona o agendamento pelo WhatsApp?</summary>
+          <p>Você escolhe serviço, dia e horário de preferência aqui na página e envia. A mensagem chega pronta no nosso WhatsApp e confirmamos a disponibilidade na conversa. Se não houver vaga no horário escolhido, sugerimos alternativas próximas.</p>
+        </details>
+        <details>
+          <summary>Posso remarcar ou cancelar?</summary>
+          <p>Pode. Pedimos apenas que avise com pelo menos 4 horas de antecedência pelo WhatsApp, para conseguirmos oferecer o horário a outra cliente.</p>
+        </details>
+        <details>
+          <summary>Quais formas de pagamento vocês aceitam?</summary>
+          <p>Pix, cartão de débito e crédito. Pacotes podem ser parcelados — as condições são combinadas no agendamento, sem surpresa.</p>
+        </details>
+        <details>
+          <summary>Os resultados são garantidos?</summary>
+          <p>Nenhum cuidado estético sério promete resultado garantido, porque cada pele responde de um jeito. O que garantimos é avaliação honesta, técnica adequada e acompanhamento do seu progresso.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <p class="rodape-logo">Lume <em>Estética</em></p>
+    <p>Cuidados faciais e corporais com calma e transparência.</p>
+    <p class="rodape-demo">Projeto demonstrativo de portfólio — marca, preços, horários e contato fictícios.</p>
+  </footer>
+
+  <a class="whatsapp-flutuante" href="#agendar" aria-label="Ir para o agendamento pelo WhatsApp">
+    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+  </a>
+
+  <script src="script.js"></script>
+</body>
+</html>

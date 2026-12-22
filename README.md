@@ -12,6 +12,7 @@ Site demonstrativo de portfólio para uma clínica de estética fictícia, criad
 - **Agendamento pelo WhatsApp**: a cliente escolhe serviço ou pacote, data e horário de preferência, nome e observações — a página monta a mensagem completa e abre o WhatsApp pronta para enviar
 - **Horários inteligentes**: sábado com grade reduzida, domingo bloqueado com aviso gentil, horários já passados escondidos no dia de hoje e limite de 60 dias para agendar
 - **Resumo ao vivo** da escolha antes de enviar, com mensagens de erro claras e acessíveis
+- **Etapa de pagamento demonstrativa** ao fechar o agendamento: Pix, cartão de crédito com parcelas ou pagar no local, com tela de confirmação antes de enviar pelo WhatsApp
 - **Seção sobre** com fotos, diferenciais e posicionamento honesto sobre resultados
 - **Horários de atendimento** e **perguntas frequentes** (avaliação, remarcação, pagamento, resultados)
 - Botão flutuante de WhatsApp, menu móvel, animações suaves de entrada e respeito a `prefers-reduced-motion`
@@ -32,6 +33,18 @@ Site demonstrativo de portfólio para uma clínica de estética fictícia, criad
 python3 -m http.server 8000
 # depois acesse http://localhost:8000
 ```
+
+## Pagamento (demonstrativo)
+
+A página tem uma etapa de pagamento no fechamento, com três opções:
+
+- **Pix** — QR Code ilustrativo e código copia-e-cola fictício
+- **Cartão de crédito** — formulário demonstrativo com máscara, conferência de formato e parcelas (use o cartão de teste `4242 4242 4242 4242`)
+- **Pagar no local, no dia do atendimento**
+
+É uma **simulação visual**: nenhum pagamento real é processado, nenhum dado de cartão é enviado para servidor ou armazenado, e a tela de confirmação deixa isso explícito.
+
+Num projeto real, o pagamento entra por um **provedor/gateway reconhecido** (Pix e cartão): o cliente paga na página segura do provedor ou com os dados trafegando direto para ele — o site **nunca armazena número de cartão**. A confirmação do pagamento chega ao sistema por **webhook verificado** (assinatura conferida) do provedor, e só então o pedido/agendamento é dado como pago.
 
 ## Como adaptar para uma clínica real
 

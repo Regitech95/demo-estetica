@@ -16,6 +16,7 @@ Site demonstrativo de portfólio para uma clínica de estética fictícia, criad
 - **Seção sobre** com fotos, diferenciais e posicionamento honesto sobre resultados
 - **Horários de atendimento** e **perguntas frequentes** (avaliação, remarcação, pagamento, resultados)
 - Botão flutuante de WhatsApp, menu móvel, animações suaves de entrada e respeito a `prefers-reduced-motion`
+- Movimento cinematográfico: hero em camadas com título revelado palavra por palavra, parallax leve, revelação escalonada por rolagem, contadores do próprio catálogo, barra de progresso de leitura e microinterações nos botões e cartões (CSS + JS puro, só `transform`/`opacity`, desligado com `prefers-reduced-motion`)
 
 ## Tecnologias
 

@@ -10,14 +10,23 @@ Site demonstrativo de portfólio para uma clínica de estética fictícia, criad
 - **Serviços com preços e duração**: 12 cuidados em 4 categorias (facial, corporal, depilação, sobrancelha e olhar), com filtro por categoria e selo nos mais procurados
 - **Pacotes** com preço de/por, itens incluídos e **sessões incluídas em destaque**, incluindo um pacote em destaque
 - **Contador demonstrativo de sessões restantes** em cada pacote: botões −/+ simulam o uso das sessões e o saldo fica salvo só no navegador (`localStorage`), rotulado como simulação local
-- **Agendamento pelo WhatsApp**: a cliente escolhe serviço ou pacote, data e horário de preferência, nome e observações — a página monta a mensagem completa e abre o WhatsApp pronta para enviar
-- **Lembrete do horário**: na tela de confirmação, a página monta uma mensagem pronta de lembrete com serviço, data e horário, com botão para abrir no WhatsApp (número fictício) e opção de copiar o texto — demonstrativo, sem envio automático
+- **Avaliação gratuita de primeira visita** em destaque (hero e seção de agendamento): pré-seleciona o serviço de R$ 0 demonstrativo e o fluxo confirma sem etapa de pagamento, sem Pix/cartão e sem promessa de resultado
+- **Escolha da profissional** no agendamento: três profissionais fictícias demonstrativas ou "sem preferência", refletida no resumo ao vivo, na mensagem do WhatsApp, no lembrete e no retorno
+- **Agendamento pelo WhatsApp**: a cliente escolhe serviço ou pacote, profissional, data e horário de preferência, nome e observações — a página monta a mensagem completa e abre o WhatsApp pronta para enviar
+- **Lembrete do horário**: na tela de confirmação, a página monta uma mensagem pronta de lembrete com serviço, profissional, data e horário, com botão para abrir no WhatsApp (número fictício) e opção de copiar o texto — demonstrativo, sem envio automático
+- **Lembrete de retorno demonstrativo**: após agendar (serviço, pacote ou avaliação), a confirmação sugere retorno em 30 dias com data calculada e mensagem pronta para copiar/abrir no WhatsApp fictício, deixando claro que nada é enviado automaticamente; a última visita fica salva só no navegador e, ao voltar, um aviso oferece agendar o retorno ou dispensar
+- **Filtro que lembra a última categoria** escolhida (`localStorage`, validado contra as categorias reais) e restaura ao abrir
+- **Tema claro/escuro**: segue o aparelho (`prefers-color-scheme`) e tem botão manual no topo cuja escolha fica salva neste navegador, com contraste legível nos dois temas
 - **Barra fixa no celular** com "Agendar horário" e "Ver pacotes" sempre visíveis, com espaço reservado no fim da página para não cobrir o conteúdo
 - **Prova social honesta e demonstrativa**: seção que mostra o que dá para conferir na própria página (preço visível, avaliação prévia, sem promessa de resultado) e deixa claro que depoimentos reais só entrariam com autorização — nenhum depoimento, nome ou avaliação fictícia
 - **Horários que se ajustam ao dia**: sábado com grade reduzida, domingo bloqueado com aviso gentil, horários já passados escondidos no dia de hoje e limite de 60 dias para agendar
 - **Resumo ao vivo** da escolha antes de enviar, com mensagens de erro claras e acessíveis
 - **Etapa de pagamento demonstrativa** ao fechar o agendamento: Pix, cartão de crédito com parcelas ou pagar no local, com tela de confirmação antes de enviar pelo WhatsApp
 - **Seção sobre** com fotos, diferenciais e posicionamento honesto sobre resultados
+- **Comparador antes/depois demonstrativo e rotulado**: slider acessível por teclado (setas) sobre gradientes/texturas gerados em CSS, com aviso claro de que é imagem demonstrativa/ilustrativa — não é foto de cliente, não é antes/depois real de pessoa, resultados variam e nenhum é prometido
+- **Quiz rápido de procedimento**: três perguntas (objetivo, tempo disponível, frequência) que sugerem um serviço, pacote ou a avaliação gratuita do catálogo, com preço e duração/sessões e botão que pré-seleciona a sugestão no agendamento; aviso honesto de que não é diagnóstico médico nem substitui a avaliação
+- **Atendimento inicial com orçamento por perguntas rápidas**: objetivo, cuidados escolhidos (serviços e pacotes), prazo e nome opcional geram resumo com total demonstrativo somado dos preços do catálogo, mensagem pronta para o WhatsApp fictício e opção de copiar — sem compromisso, valor final confirmado na avaliação
+- **Internet fraca/offline**: `sw.js` (service worker com cache versionado) guarda o essencial (HTML, CSS, JS e imagens) neste aparelho; navegação tenta a rede e cai para a cópia salva sem conexão, arquivos abrem do cache e atualizam em segundo plano; registro protegido só em http(s) — em `file://` nada é registrado e a página segue normal; aviso honesto na página quando está offline ou a conexão parece fraca
 - **Horários de atendimento** e **perguntas frequentes** (avaliação, remarcação, pagamento, resultados)
 - Botão flutuante de WhatsApp, menu móvel, animações suaves de entrada e respeito a `prefers-reduced-motion`
 - Movimento cinematográfico: hero em camadas com título revelado palavra por palavra, parallax leve, revelação escalonada por rolagem, contadores do próprio catálogo, barra de progresso de leitura e microinterações nos botões e cartões (CSS + JS puro, só `transform`/`opacity`, desligado com `prefers-reduced-motion`)
@@ -27,7 +36,7 @@ Site demonstrativo de portfólio para uma clínica de estética fictícia, criad
 - HTML5 semântico, CSS3 (variáveis, grid, flexbox) e JavaScript puro, sem framework
 - Fontes Cormorant Garamond e Jost (Google Fonts)
 - SEO básico: meta description, Open Graph e dados estruturados (JSON-LD) de negócio de beleza
-- Acessibilidade: foco visível, link para pular ao conteúdo, contagem de resultados anunciada para leitores de tela, FAQ com `details/summary`
+- Acessibilidade: foco visível reforçado, link para pular ao conteúdo, labels e ajudas ligadas aos campos (`aria-describedby`), contagem e resumo anunciados (`aria-live`), menu fechável com Esc devolvendo o foco, modal com foco inicial no título, Esc nativo e foco devolvido a quem abriu, FAQ com `details/summary`
 - Imagens em WebP otimizadas para web, com carregamento preguiçoso (`loading="lazy"`) e decodificação assíncrona (`decoding="async"`) fora do hero, e pré-carregamento da imagem principal
 
 ## Como rodar
@@ -66,6 +75,7 @@ Num projeto real, o pagamento entra por um **provedor/gateway reconhecido** (Pix
 demo-estetica/
 ├── index.html      # página completa
 ├── estilo.css      # identidade visual rosé/dourado, responsivo
-├── script.js       # serviços, pacotes, filtros e agendamento
+├── script.js       # serviços, pacotes, filtros, quiz, orçamento e agendamento
+├── sw.js           # cache versionado do essencial (internet fraca/offline)
 └── imagens/        # fotos otimizadas em WebP
 ```

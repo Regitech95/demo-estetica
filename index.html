@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
   <title>Lume Estética — Cuidados faciais e corporais</title>
   <meta name="description" content="Clínica de estética com cuidados faciais, corporais, depilação e design de sobrancelha. Escolha o serviço, o dia e o horário e agende pelo WhatsApp.">
   <meta property="og:title" content="Lume Estética — Cuidados faciais e corporais">
@@ -14,6 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="imagens/hero-clinica.webp" fetchpriority="high">
+  <script>try{var temaSalvo=localStorage.getItem("lume-demo-tema");if(temaSalvo==="claro"||temaSalvo==="escuro")document.documentElement.dataset.tema=temaSalvo;}catch(e){}</script>
   <link rel="stylesheet" href="estilo.css">
 <script>document.documentElement.classList.add("js-anim");setTimeout(function(){if(!document.querySelector(".titulo-cine"))document.documentElement.classList.remove("js-anim")},2500);</script>
   <script type="application/ld+json">
@@ -35,18 +37,22 @@
   <div class="faixa-demo" role="note">
     Projeto demonstrativo de portfólio — marca, preços e horários fictícios.
   </div>
+  <div class="aviso-conexao" id="avisoConexao" role="status" hidden></div>
 
   <header class="topo" id="topo">
     <a class="logo" href="#topo" aria-label="Lume Estética — voltar ao início">
       <span class="logo-simbolo" aria-hidden="true">L</span>
       <span class="logo-texto">Lume <em>Estética</em></span>
     </a>
+    <button type="button" class="botao-tema" id="botaoTema" aria-pressed="false" aria-label="Ativar tema escuro"><span aria-hidden="true" id="iconeTema">☾</span><span id="textoTema">Tema escuro</span></button>
     <button class="menu-botao" id="menuBotao" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu">
       <span></span><span></span><span></span>
     </button>
     <nav class="menu" id="menu" aria-label="Navegação principal">
       <a href="#servicos">Serviços</a>
       <a href="#pacotes">Pacotes</a>
+      <a href="#descobrir">Descobrir</a>
+      <a href="#orcamento">Orçamento</a>
       <a href="#sobre">Sobre</a>
       <a href="#faq">Dúvidas</a>
       <a class="menu-cta" href="#agendar">Agendar horário</a>
@@ -62,6 +68,7 @@
         <p class="hero-texto revelar">Cuidados faciais e corporais, depilação e design de sobrancelha em um ambiente pensado para você desacelerar. Escolha o serviço, o dia e o horário — o agendamento é pelo WhatsApp, sem complicação.</p>
         <div class="hero-acoes revelar">
           <a class="botao botao-primario" href="#agendar">Agendar meu horário</a>
+          <button type="button" class="botao botao-avaliacao js-avaliacao">Avaliação gratuita — primeira visita</button>
           <a class="botao botao-secundario" href="#servicos">Ver serviços e preços</a>
         </div>
         <ul class="hero-dados revelar">
@@ -102,6 +109,64 @@
       <div class="grade-pacotes" id="gradePacotes"></div>
     </section>
 
+    <section class="secao" id="antes-depois" aria-labelledby="antesDepoisTitulo">
+      <div class="secao-cabecalho revelar">
+        <p class="secao-selo">Antes e depois — com honestidade</p>
+        <h2 id="antesDepoisTitulo">Comparador demonstrativo</h2>
+        <p>Arraste o controle (ou use as setas do teclado) para comparar as duas texturas ilustrativas.</p>
+      </div>
+      <figure class="comparador revelar" id="comparador">
+        <div class="comparador-palco" aria-hidden="true">
+          <div class="comparador-camada comparador-depois"><span>Depois (ilustrativo)</span></div>
+          <div class="comparador-camada comparador-antes"><span>Antes (ilustrativo)</span></div>
+          <div class="comparador-divisor"><span class="comparador-puxador">↔</span></div>
+        </div>
+        <label class="comparador-rotulo" for="comparadorControle">Comparar antes e depois demonstrativos</label>
+        <input type="range" id="comparadorControle" min="0" max="100" value="50" step="1"
+               aria-describedby="comparadorAviso" aria-valuetext="50% da imagem ilustrativa de antes visível">
+        <figcaption class="comparador-aviso" id="comparadorAviso">
+          <strong>Imagem demonstrativa/ilustrativa:</strong> são apenas gradientes e texturas gerados na página —
+          não é foto de cliente, não é um antes/depois real de pessoa e não representa resultado de tratamento.
+          Resultados reais variam de pessoa para pessoa e nenhum resultado é prometido.
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="secao" id="descobrir" aria-labelledby="quizTitulo">
+      <div class="secao-cabecalho revelar">
+        <p class="secao-selo">Não sabe por onde começar?</p>
+        <h2 id="quizTitulo">Quiz rápido de procedimento</h2>
+        <p>Três perguntas para sugerir um cuidado do nosso catálogo, com preço e duração. É só um ponto de partida para a conversa.</p>
+      </div>
+      <form class="quiz revelar" id="formQuiz" novalidate>
+        <fieldset class="quiz-pergunta">
+          <legend>1. Qual é o seu objetivo principal?</legend>
+          <label><input type="radio" name="quiz-objetivo" value="pele-limpa"> Pele limpa e renovada</label>
+          <label><input type="radio" name="quiz-objetivo" value="vico"> Hidratação e viço</label>
+          <label><input type="radio" name="quiz-objetivo" value="corpo"> Corpo leve e relaxamento</label>
+          <label><input type="radio" name="quiz-objetivo" value="olhar"> Sobrancelha e olhar em dia</label>
+        </fieldset>
+        <fieldset class="quiz-pergunta">
+          <legend>2. Quanto tempo você tem para o atendimento?</legend>
+          <label><input type="radio" name="quiz-tempo" value="curto"> Até 45 minutos</label>
+          <label><input type="radio" name="quiz-tempo" value="medio"> Cerca de 1 hora</label>
+          <label><input type="radio" name="quiz-tempo" value="longo"> 1h15 ou mais, sem pressa</label>
+        </fieldset>
+        <fieldset class="quiz-pergunta">
+          <legend>3. Com que frequência você quer se cuidar?</legend>
+          <label><input type="radio" name="quiz-frequencia" value="uma-vez"> Só desta vez, para conhecer</label>
+          <label><input type="radio" name="quiz-frequencia" value="mensal"> Uma vez por mês</label>
+          <label><input type="radio" name="quiz-frequencia" value="pacote"> Quero constância, prefiro pacote</label>
+        </fieldset>
+        <p class="form-erro" id="quizErro" role="alert" hidden></p>
+        <button type="submit" class="botao botao-primario">Ver minha sugestão</button>
+        <div class="quiz-resultado" id="quizResultado" aria-live="polite" hidden></div>
+        <p class="quiz-aviso">Este quiz <strong>não é diagnóstico médico</strong> nem substitui a avaliação presencial:
+          ele apenas cruza suas respostas com o catálogo. Contraindicações, expectativas e o cuidado certo são
+          conversados na avaliação — e nenhum resultado é garantido.</p>
+      </form>
+    </section>
+
     <section class="secao sobre" id="sobre" aria-labelledby="sobreTitulo">
       <div class="sobre-imagens revelar">
         <img src="imagens/facial.webp" alt="Cuidado facial suave em ambiente calmo de clínica de estética" loading="lazy" decoding="async" width="900" height="1600">
@@ -135,6 +200,56 @@
       <p class="nota-secao revelar">Espaço demonstrativo: depoimentos reais só entrariam aqui com autorização de cada cliente. Nenhum nome, avaliação ou depoimento fictício é exibido.</p>
     </section>
 
+    <section class="secao" id="orcamento" aria-labelledby="orcamentoTitulo">
+      <div class="secao-cabecalho revelar">
+        <p class="secao-selo">Atendimento inicial</p>
+        <h2 id="orcamentoTitulo">Monte seu orçamento em perguntas rápidas</h2>
+        <p>Conte o que você procura e escolha os cuidados: montamos o resumo com o total dos preços do catálogo demonstrativo e a mensagem pronta para o WhatsApp fictício.</p>
+      </div>
+      <div class="orcamento revelar">
+        <div class="campo">
+          <label for="orcObjetivo">O que você procura?</label>
+          <select id="orcObjetivo">
+            <option value="">Escolha…</option>
+            <option value="cuidar da pele do rosto">Cuidar da pele do rosto</option>
+            <option value="relaxar e cuidar do corpo">Relaxar e cuidar do corpo</option>
+            <option value="depilação">Depilação</option>
+            <option value="sobrancelha e olhar">Sobrancelha e olhar</option>
+            <option value="ainda não sei, quero orientação">Ainda não sei, quero orientação</option>
+          </select>
+        </div>
+        <fieldset class="orc-itens">
+          <legend>Quais cuidados entram no orçamento?</legend>
+          <div id="orcLista"></div>
+        </fieldset>
+        <div class="campo-duplo">
+          <div class="campo">
+            <label for="orcPrazo">Quando você pretende começar?</label>
+            <select id="orcPrazo">
+              <option value="">Escolha…</option>
+              <option value="esta semana">Esta semana</option>
+              <option value="este mês">Este mês</option>
+              <option value="sem pressa, só pesquisando">Sem pressa, só pesquisando</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="orcNome">Seu nome <span class="opcional">(opcional)</span></label>
+            <input type="text" id="orcNome" autocomplete="name" placeholder="Como podemos te chamar?">
+          </div>
+        </div>
+        <div class="orc-resumo" id="orcResumo" aria-live="polite">
+          <p>Escolha pelo menos um cuidado para ver o resumo e o total demonstrativo.</p>
+        </div>
+        <div class="orc-acoes">
+          <a class="botao botao-whatsapp orc-whats" id="orcWhats" href="#" target="_blank" rel="noopener" aria-disabled="true">Enviar orçamento pelo WhatsApp (fictício)</a>
+          <button type="button" class="botao botao-secundario" id="orcCopiar" disabled>Copiar resumo</button>
+        </div>
+        <p class="orc-feedback" id="orcFeedback" aria-live="polite"></p>
+        <p class="nota-secao">Orçamento demonstrativo, sem compromisso: o total soma os preços fictícios do catálogo desta página.
+          O valor final e a indicação de cada cuidado são confirmados na avaliação — resultados variam e nenhum é prometido.</p>
+      </div>
+    </section>
+
     <section class="secao agendar" id="agendar" aria-labelledby="agendarTitulo">
       <div class="secao-cabecalho revelar">
         <p class="secao-selo">Agende em menos de um minuto</p>
@@ -142,19 +257,45 @@
         <p>Selecione o serviço, o dia e o horário de preferência e escolha como pagar. Depois, confirmamos tudo pelo WhatsApp com a mensagem pronta.</p>
       </div>
 
+      <div class="avaliacao-destaque revelar">
+        <div>
+          <strong>Primeira visita? Comece pela avaliação gratuita</strong>
+          <span>Conversa demonstrativa de 30 minutos para entender sua pele e indicar o cuidado certo — R$ 0, sem pagamento e sem compromisso. Nenhum resultado é prometido.</span>
+        </div>
+        <button type="button" class="botao botao-avaliacao js-avaliacao">Agendar avaliação gratuita</button>
+      </div>
+
+      <div class="aviso-retorno" id="avisoRetorno" role="status" hidden>
+        <div>
+          <strong>Sugestão de retorno (demonstrativa)</strong>
+          <p id="avisoRetornoTexto"></p>
+          <p class="aviso-retorno-nota">Este aviso fica salvo só neste navegador. Nada foi enviado automaticamente.</p>
+        </div>
+        <div class="aviso-retorno-acoes">
+          <button type="button" class="botao botao-primario" id="avisoRetornoAgendar">Agendar retorno</button>
+          <button type="button" class="botao botao-secundario" id="avisoRetornoDispensar">Dispensar aviso</button>
+        </div>
+      </div>
+
       <form class="form-agendar revelar" id="formAgendar" novalidate>
         <div class="campo">
           <label for="campoServico">Serviço</label>
-          <select id="campoServico" required></select>
+          <select id="campoServico" required aria-required="true" aria-describedby="notaAvaliacao"></select>
+          <p class="campo-ajuda" id="notaAvaliacao" hidden>Avaliação gratuita demonstrativa (R$ 0): você confirma o horário pelo WhatsApp, sem etapa de pagamento.</p>
+        </div>
+        <div class="campo">
+          <label for="campoProfissional">Profissional de preferência</label>
+          <select id="campoProfissional" aria-describedby="ajudaProfissional"></select>
+          <p class="campo-ajuda" id="ajudaProfissional">Nomes fictícios, apenas para demonstrar a escolha. A disponibilidade é confirmada na conversa.</p>
         </div>
         <div class="campo-duplo">
           <div class="campo">
             <label for="campoData">Data preferida</label>
-            <input type="date" id="campoData" required>
+            <input type="date" id="campoData" required aria-required="true">
           </div>
           <div class="campo">
             <label for="campoHorario">Horário preferido</label>
-            <select id="campoHorario" required>
+            <select id="campoHorario" required aria-required="true">
               <option value="">Escolha…</option>
             </select>
           </div>
@@ -171,9 +312,9 @@
         </div>
         <p class="form-erro" id="formErro" role="alert" hidden></p>
         <div class="resumo" id="resumo" aria-live="polite"></div>
-        <button type="submit" class="botao botao-whatsapp">
+        <button type="submit" class="botao botao-whatsapp" id="botaoEnviarAgendamento">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
-          Continuar para o pagamento
+          <span id="textoEnviarAgendamento">Continuar para o pagamento</span>
         </button>
         <p class="form-nota">O horário é uma preferência: confirmamos a disponibilidade na conversa. Se o dia escolhido não tiver vaga, sugerimos as opções mais próximas.</p>
       </form>
@@ -199,7 +340,7 @@
       <div class="faq revelar">
         <details>
           <summary>Preciso fazer avaliação antes do primeiro atendimento?</summary>
-          <p>Recomendamos. A avaliação é uma conversa rápida para entender sua pele, sua rotina e suas expectativas. A partir dela, indicamos o cuidado mais adequado — sem empurrar procedimento que você não precisa.</p>
+          <p>Recomendamos. Nesta demonstração, a avaliação da primeira visita é gratuita (R$ 0, sem pagamento). É uma conversa rápida para entender sua pele, sua rotina e suas expectativas. A partir dela, indicamos o cuidado mais adequado — sem empurrar procedimento que você não precisa.</p>
         </details>
         <details>
           <summary>Como funciona o agendamento pelo WhatsApp?</summary>
@@ -224,7 +365,7 @@
   <footer class="rodape">
     <p class="rodape-logo">Lume <em>Estética</em></p>
     <p>Cuidados faciais e corporais com calma e transparência.</p>
-    <p class="rodape-demo">Projeto demonstrativo de portfólio — marca, preços, horários e contato fictícios.</p>
+    <p class="rodape-demo">Projeto demonstrativo de portfólio — marca, preços, horários, profissionais e contato fictícios.</p>
   </footer>
 
   <a class="whatsapp-flutuante" href="#agendar" aria-label="Ir para o agendamento pelo WhatsApp">
@@ -240,13 +381,13 @@
   <script src="script.js"></script>
 
 <!-- Etapa de pagamento demonstrativa: nenhum pagamento real é processado nesta página. -->
-<dialog class="pgto-modal" id="pgto-modal" aria-labelledby="pgto-titulo">
+<dialog class="pgto-modal" id="pgto-modal" aria-labelledby="pgto-titulo" aria-describedby="pgto-aviso">
   <div class="pgto-caixa">
     <button type="button" class="pgto-fechar" id="pgto-fechar" aria-label="Fechar pagamento">✕</button>
 
     <div id="pgto-etapa">
-      <h2 id="pgto-titulo">Pagamento</h2>
-      <p class="pgto-aviso" role="note">⚠️ <strong>Demonstração:</strong> nenhum pagamento real é processado aqui. Não digite dados reais de cartão — use apenas os dados de teste indicados.</p>
+      <h2 id="pgto-titulo" tabindex="-1">Pagamento</h2>
+      <p class="pgto-aviso" id="pgto-aviso" role="note">⚠️ <strong>Demonstração:</strong> nenhum pagamento real é processado aqui. Não digite dados reais de cartão — use apenas os dados de teste indicados.</p>
       <p class="pgto-total-linha">Total a pagar <strong id="pgto-total">R$ 0,00</strong></p>
 
       <fieldset class="pgto-opcoes">
@@ -298,8 +439,8 @@
 
     <div id="pgto-confirmacao" hidden>
       <p class="pgto-check" aria-hidden="true">✓</p>
-      <h2>Pedido demonstrativo confirmado!</h2>
-      <p class="pgto-aviso" role="note">Isto foi uma simulação: <strong>nenhum pagamento foi processado</strong> e nenhum pedido real foi enviado.</p>
+      <h2 id="pgto-confirmacao-titulo" tabindex="-1">Pedido demonstrativo confirmado!</h2>
+      <p class="pgto-aviso" id="pgto-confirmacao-aviso" role="note">Isto foi uma simulação: <strong>nenhum pagamento foi processado</strong> e nenhum pedido real foi enviado.</p>
       <dl class="pgto-resumo">
         <div><dt>Número do pedido</dt><dd id="pgto-numero-pedido">DEMO-000000</dd></div>
         <div><dt>Forma de pagamento</dt><dd id="pgto-forma-resumo">—</dd></div>
@@ -315,6 +456,17 @@
           <button type="button" class="pgto-secundario" id="lembrete-copiar">Copiar texto do lembrete</button>
         </div>
         <p class="lembrete-feedback" id="lembrete-feedback" aria-live="polite"></p>
+      </div>
+
+      <div class="lembrete retorno" id="retorno">
+        <h3>Lembrete de retorno (demonstrativo)</h3>
+        <p class="lembrete-nota">Sugestão de retorno em 30 dias, com a data já calculada. É só uma demonstração: <strong>nada é enviado automaticamente</strong> e nenhum compromisso é criado. A última visita fica salva apenas neste navegador para mostrar o aviso quando você voltar.</p>
+        <p class="lembrete-texto" id="retorno-texto">—</p>
+        <div class="lembrete-acoes">
+          <a class="pgto-confirmar pgto-whats lembrete-whats" id="retorno-whats" href="#" target="_blank" rel="noopener">Abrir retorno no WhatsApp (fictício)</a>
+          <button type="button" class="pgto-secundario" id="retorno-copiar">Copiar texto do retorno</button>
+        </div>
+        <p class="lembrete-feedback" id="retorno-feedback" aria-live="polite"></p>
       </div>
       <button type="button" class="pgto-confirmar pgto-whats" id="pgto-enviar-whats">Enviar também pelo WhatsApp</button>
       <button type="button" class="pgto-secundario" id="pgto-novo">Fazer novo pedido</button>

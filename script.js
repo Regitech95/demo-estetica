@@ -43,6 +43,18 @@ const PACOTES = [
     itens: ["6 designs de sobrancelha", "1 design com henna incluído", "Lembrete de retorno pelo WhatsApp"] }
 ];
 
+/* Avaliação gratuita da primeira visita: valor zero demonstrativo.
+   O fluxo de agendamento trata esse item sem etapa de pagamento. */
+const AVALIACAO = { id: "avaliacao-gratuita", nome: "Avaliação gratuita — primeira visita", preco: 0, duracao: "30 min" };
+
+/* Profissionais fictícias, só para demonstrar a escolha no agendamento. */
+const PROFISSIONAIS = [
+  { id: "sem-preferencia", nome: "Sem preferência" },
+  { id: "marina", nome: "Marina (profissional demonstrativa)" },
+  { id: "juliana", nome: "Juliana (profissional demonstrativa)" },
+  { id: "camila", nome: "Camila (profissional demonstrativa)" }
+];
+
 const HORARIOS_SEMANA = ["09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"];
 const HORARIOS_SABADO = ["09:00", "10:00", "11:00", "12:00", "13:00"];
 
@@ -54,6 +66,9 @@ const filtrosEl = document.getElementById("filtros");
 const contagemEl = document.getElementById("contagem");
 const vazioEl = document.getElementById("vazio");
 const campoServico = document.getElementById("campoServico");
+const campoProfissional = document.getElementById("campoProfissional");
+const notaAvaliacao = document.getElementById("notaAvaliacao");
+const textoEnviarAgendamento = document.getElementById("textoEnviarAgendamento");
 const campoData = document.getElementById("campoData");
 const campoHorario = document.getElementById("campoHorario");
 const campoNome = document.getElementById("campoNome");
@@ -61,7 +76,16 @@ const campoObs = document.getElementById("campoObs");
 const formErro = document.getElementById("formErro");
 const resumoEl = document.getElementById("resumo");
 
-let categoriaAtiva = "Todos";
+/* Filtro lembrado neste navegador, validado contra as categorias reais. */
+function categoriaSalva() {
+  try {
+    const salva = localStorage.getItem("lume-demo-filtro");
+    const validas = ["Todos", ...new Set(SERVICOS.map((s) => s.categoria))];
+    if (validas.includes(salva)) return salva;
+  } catch { /* sem armazenamento: começa em Todos */ }
+  return "Todos";
+}
+let categoriaAtiva = categoriaSalva();
 
 /* ---------- Serviços ---------- */
 function renderizarFiltros() {
@@ -72,6 +96,7 @@ function renderizarFiltros() {
   filtrosEl.querySelectorAll(".filtro").forEach((botao) => {
     botao.addEventListener("click", () => {
       categoriaAtiva = botao.dataset.categoria;
+      try { localStorage.setItem("lume-demo-filtro", categoriaAtiva); } catch { /* segue sem salvar */ }
       renderizarFiltros();
       renderizarServicos();
     });
@@ -143,7 +168,7 @@ function renderizarPacotes() {
         <span class="contador-titulo">Simulação demonstrativa de uso</span>
         <div class="contador-linha">
           <button type="button" class="contador-botao" data-sessao-menos="${p.id}" aria-label="Marcar uma sessão do pacote ${p.nome} como usada">−</button>
-          <strong class="contador-valor"><span id="sessoes-restantes-${p.id}">${restantes}</span> <span id="sessoes-rotulo-${p.id}">${restantes === 1 ? "sessão restante" : "sessões restantes"}</span></strong>
+          <strong class="contador-valor" aria-live="polite"><span id="sessoes-restantes-${p.id}">${restantes}</span> <span id="sessoes-rotulo-${p.id}">${restantes === 1 ? "sessão restante" : "sessões restantes"}</span></strong>
           <button type="button" class="contador-botao" data-sessao-mais="${p.id}" aria-label="Devolver uma sessão ao pacote ${p.nome}">+</button>
         </div>
         <span class="contador-nota">Controle local de demonstração, salvo neste navegador. Numa clínica real, o saldo viria do cadastro da cliente.</span>
@@ -172,6 +197,17 @@ function renderizarPacotes() {
 }
 
 /* ---------- Agendamento ---------- */
+function preencherProfissionais() {
+  campoProfissional.innerHTML = PROFISSIONAIS
+    .map((prof) => `<option value="${prof.id}">${prof.nome}</option>`)
+    .join("");
+  campoProfissional.value = "sem-preferencia";
+}
+
+function profissionalSelecionada() {
+  return PROFISSIONAIS.find((prof) => prof.id === campoProfissional.value) || PROFISSIONAIS[0];
+}
+
 function preencherOpcoesServico() {
   const opcoesServicos = SERVICOS
     .map((s) => `<option value="${s.id}">${s.nome} — ${formatarPreco(s.preco)} (${s.duracao})</option>`)
@@ -181,11 +217,13 @@ function preencherOpcoesServico() {
     .join("");
   campoServico.innerHTML = `
     <option value="">Escolha um serviço ou pacote…</option>
+    <optgroup label="Primeira visita"><option value="${AVALIACAO.id}">${AVALIACAO.nome} — R$ 0 (${AVALIACAO.duracao}, sem pagamento)</option></optgroup>
     <optgroup label="Serviços">${opcoesServicos}</optgroup>
     <optgroup label="Pacotes">${opcoesPacotes}</optgroup>`;
 }
 
 function buscarItem(id) {
+  if (id === AVALIACAO.id) return { nome: AVALIACAO.nome, preco: 0, detalhe: AVALIACAO.duracao, gratuita: true };
   const servico = SERVICOS.find((s) => s.id === id);
   if (servico) return { nome: servico.nome, preco: servico.preco, detalhe: servico.duracao };
   const pacote = PACOTES.find((p) => p.id === id);
@@ -199,6 +237,10 @@ function selecionarServico(id) {
   document.getElementById("agendar").scrollIntoView({ behavior: "smooth" });
   campoData.focus({ preventScroll: true });
 }
+
+document.querySelectorAll(".js-avaliacao").forEach((botao) => {
+  botao.addEventListener("click", () => selecionarServico(AVALIACAO.id));
+});
 
 function dataLocalISO(data) {
   const ano = data.getFullYear();
@@ -256,12 +298,19 @@ function formatarDataBR(iso) {
 
 function atualizarResumo() {
   const item = buscarItem(campoServico.value);
+  notaAvaliacao.hidden = !(item && item.gratuita);
+  textoEnviarAgendamento.textContent = item && item.gratuita
+    ? "Confirmar avaliação gratuita pelo WhatsApp"
+    : "Continuar para o pagamento";
   if (!item) {
     resumoEl.classList.remove("visivel");
     resumoEl.innerHTML = "";
     return;
   }
-  let texto = `Você escolheu <strong>${item.nome}</strong> — ${formatarPreco(item.preco)}`;
+  let texto = item.gratuita
+    ? `Você escolheu <strong>${item.nome}</strong> — <strong>gratuita (R$ 0 demonstrativo, sem pagamento)</strong>`
+    : `Você escolheu <strong>${item.nome}</strong> — ${formatarPreco(item.preco)}`;
+  texto += `, com <strong>${profissionalSelecionada().nome}</strong>`;
   if (item.sessoes) texto += ` (${item.sessoes} sessões incluídas)`;
   if (campoData.value && campoHorario.value) {
     texto += `, com preferência para <strong>${formatarDataBR(campoData.value)} às ${campoHorario.value.replace(":", "h")}</strong>`;
@@ -311,7 +360,8 @@ document.getElementById("formAgendar").addEventListener("submit", (evento) => {
   const linhas = [
     `Olá, Lume Estética! ${nome ? `Sou ${nome} e ` : ""}gostaria de agendar:`,
     "",
-    `Serviço: ${item.nome} (${formatarPreco(item.preco)})`,
+    `Serviço: ${item.nome} (${item.gratuita ? "gratuita — R$ 0, sem pagamento" : formatarPreco(item.preco)})`,
+    `Profissional: ${profissionalSelecionada().nome}`,
     `Data de preferência: ${formatarDataBR(campoData.value)}`,
     `Horário de preferência: ${campoHorario.value.replace(":", "h")}`
   ];
@@ -320,24 +370,36 @@ document.getElementById("formAgendar").addEventListener("submit", (evento) => {
 
   // Guarda a escolha para montar o lembrete na tela de confirmação.
   window.agendamentoDemo = {
+    itemId: campoServico.value,
     servico: item.nome,
+    profissional: profissionalSelecionada().nome,
     data: formatarDataBR(campoData.value),
+    dataISO: campoData.value,
     horario: campoHorario.value.replace(":", "h"),
-    nome
+    nome,
+    gratuita: Boolean(item.gratuita)
   };
 
-  // Etapa de pagamento demonstrativa antes de confirmar pelo WhatsApp.
-  abrirPagamentoDemo(item.preco,
-    () => {
+  const aoEnviarWhats = () => {
       const finais = [...linhas];
       if (window.formaPagamentoDemo) finais.splice(finais.length - 2, 0, `Pagamento: ${window.formaPagamentoDemo}`);
       const url = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(finais.join("\n"))}`;
       window.open(url, "_blank", "noopener");
-    },
-    () => { window.formaPagamentoDemo = ""; document.getElementById("formAgendar").reset(); atualizarHorarios(); atualizarResumo(); });
+    };
+  const aoNovoPedido = () => { window.formaPagamentoDemo = ""; document.getElementById("formAgendar").reset(); preencherProfissionais(); atualizarHorarios(); atualizarResumo(); };
+
+  if (item.gratuita) {
+    // Valor zero: nenhuma cobrança, nenhum Pix/cartão — só a confirmação.
+    window.formaPagamentoDemo = "Avaliação gratuita (demonstrativo) — sem pagamento";
+    abrirConfirmacaoSemPagamento(aoEnviarWhats, aoNovoPedido);
+    return;
+  }
+
+  // Etapa de pagamento demonstrativa antes de confirmar pelo WhatsApp.
+  abrirPagamentoDemo(item.preco, aoEnviarWhats, aoNovoPedido);
 });
 
-[campoServico, campoData, campoHorario].forEach((campo) => {
+[campoServico, campoProfissional, campoData, campoHorario].forEach((campo) => {
   campo.addEventListener("change", () => {
     if (campo === campoData) atualizarHorarios();
     mostrarErro("");
@@ -353,11 +415,17 @@ menuBotao.addEventListener("click", () => {
   menuBotao.setAttribute("aria-expanded", String(aberto));
   menuBotao.setAttribute("aria-label", aberto ? "Fechar menu" : "Abrir menu");
 });
+function fecharMenu(devolverFoco) {
+  menu.classList.remove("aberto");
+  menuBotao.setAttribute("aria-expanded", "false");
+  menuBotao.setAttribute("aria-label", "Abrir menu");
+  if (devolverFoco) menuBotao.focus();
+}
 menu.querySelectorAll("a").forEach((link) => {
-  link.addEventListener("click", () => {
-    menu.classList.remove("aberto");
-    menuBotao.setAttribute("aria-expanded", "false");
-  });
+  link.addEventListener("click", () => fecharMenu(false));
+});
+document.addEventListener("keydown", (evento) => {
+  if (evento.key === "Escape" && menu.classList.contains("aberto")) fecharMenu(true);
 });
 
 /* ---------- Animação de entrada ---------- */
@@ -376,6 +444,7 @@ renderizarFiltros();
 renderizarServicos();
 renderizarPacotes();
 preencherOpcoesServico();
+preencherProfissionais();
 configurarDataMinima();
 atualizarHorarios();
 
@@ -384,7 +453,7 @@ atualizarHorarios();
    nenhum dado de cartão sai desta página ou fica armazenado.
    Em produção, o pagamento entra por um provedor reconhecido
    (gateway de Pix/cartão), sem armazenar cartão no site. */
-const pagamentoDemo = { total: 0, forma: "pix", aoEnviarWhats: null, aoNovoPedido: null };
+const pagamentoDemo = { total: 0, forma: "pix", aoEnviarWhats: null, aoNovoPedido: null, focoAnterior: null };
 window.formaPagamentoDemo = "";
 
 function pgtoMoeda(valor) {
@@ -432,6 +501,7 @@ function pgtoMostrarPainel() {
 }
 
 function abrirPagamentoDemo(total, aoEnviarWhats, aoNovoPedido) {
+  pagamentoDemo.focoAnterior = document.activeElement;
   pagamentoDemo.total = total;
   pagamentoDemo.aoEnviarWhats = aoEnviarWhats;
   pagamentoDemo.aoNovoPedido = aoNovoPedido;
@@ -442,8 +512,41 @@ function abrirPagamentoDemo(total, aoEnviarWhats, aoNovoPedido) {
   pgtoMostrarPainel();
   pgtoDesenharQr();
   pgtoAtualizarParcelas();
+  document.getElementById("pgto-titulo").textContent = "Pagamento";
   const modal = document.getElementById("pgto-modal");
   if (!modal.open) modal.showModal();
+  document.getElementById("pgto-titulo").focus();
+}
+
+/* Valor zero (avaliação gratuita): confirma sem Pix, cartão ou cobrança. */
+function abrirConfirmacaoSemPagamento(aoEnviarWhats, aoNovoPedido) {
+  pagamentoDemo.focoAnterior = document.activeElement;
+  pagamentoDemo.total = 0;
+  pagamentoDemo.aoEnviarWhats = aoEnviarWhats;
+  pagamentoDemo.aoNovoPedido = aoNovoPedido;
+  const modal = document.getElementById("pgto-modal");
+  if (!modal.open) modal.showModal();
+  mostrarConfirmacaoDemo("Avaliação gratuita (demonstrativo) — sem pagamento", 0, true);
+}
+
+/* Tela de confirmação compartilhada (pago demonstrativo ou gratuito). */
+function mostrarConfirmacaoDemo(rotulo, total, gratuita) {
+  document.getElementById("pgto-numero-pedido").textContent =
+    "DEMO-" + Math.floor(100000 + Math.random() * 900000);
+  document.getElementById("pgto-forma-resumo").textContent = rotulo;
+  document.getElementById("pgto-total-resumo").textContent = pgtoMoeda(total);
+  document.getElementById("pgto-confirmacao-titulo").textContent = gratuita
+    ? "Avaliação gratuita demonstrativa registrada!"
+    : "Pedido demonstrativo confirmado!";
+  document.getElementById("pgto-confirmacao-aviso").innerHTML = gratuita
+    ? "Avaliação gratuita demonstrativa: <strong>nenhum pagamento é necessário</strong> e nenhum agendamento real foi enviado. Confirme o horário pelo WhatsApp fictício abaixo."
+    : "Isto foi uma simulação: <strong>nenhum pagamento foi processado</strong> e nenhum pedido real foi enviado.";
+  preencherLembreteDemo();
+  preencherRetornoDemo();
+  salvarUltimaVisitaDemo();
+  document.getElementById("pgto-etapa").hidden = true;
+  document.getElementById("pgto-confirmacao").hidden = false;
+  document.getElementById("pgto-confirmacao-titulo").focus();
 }
 
 function pgtoErro(mensagem, campoId) {
@@ -515,16 +618,10 @@ document.getElementById("pgto-confirmar").addEventListener("click", () => {
     rotulo += ` em ${parcelas}x de ${pgtoMoeda(pagamentoDemo.total / parcelas)}`;
   }
   window.formaPagamentoDemo = rotulo;
-  document.getElementById("pgto-numero-pedido").textContent =
-    "DEMO-" + Math.floor(100000 + Math.random() * 900000);
-  document.getElementById("pgto-forma-resumo").textContent = rotulo;
-  document.getElementById("pgto-total-resumo").textContent = pgtoMoeda(pagamentoDemo.total);
   // Limpa os campos do cartão de teste assim que a simulação termina.
   ["pgto-cartao-numero", "pgto-cartao-nome", "pgto-cartao-validade", "pgto-cartao-cvv"]
     .forEach((id) => { document.getElementById(id).value = ""; });
-  preencherLembreteDemo();
-  document.getElementById("pgto-etapa").hidden = true;
-  document.getElementById("pgto-confirmacao").hidden = false;
+  mostrarConfirmacaoDemo(rotulo, pagamentoDemo.total, false);
 });
 
 /* Lembrete do horário: mensagem pronta para a cliente guardar ou
@@ -536,6 +633,7 @@ function preencherLembreteDemo() {
     `${saudacao} Este é o lembrete do seu horário na Lume Estética:`,
     "",
     `Serviço: ${dados.servico || "a confirmar"}`,
+    `Profissional: ${dados.profissional || "Sem preferência"}`,
     `Data: ${dados.data || "a confirmar"}`,
     `Horário: ${dados.horario || "a confirmar"}`,
     "",
@@ -546,6 +644,134 @@ function preencherLembreteDemo() {
   document.getElementById("lembrete-whats").href =
     `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`;
 }
+
+/* Retorno demonstrativo: sugestão em 30 dias a partir da data escolhida.
+   Nada é enviado automaticamente; a última visita fica só neste navegador. */
+function dataRetornoISO(dataISO) {
+  const partes = String(dataISO || "").split("-").map(Number);
+  if (partes.length !== 3 || partes.some((n) => !Number.isInteger(n))) return "";
+  const data = new Date(partes[0], partes[1] - 1, partes[2]);
+  data.setDate(data.getDate() + 30);
+  return dataLocalISO(data);
+}
+
+function formatarDataCompleta(iso) {
+  const [ano, mes, dia] = iso.split("-").map(Number);
+  return new Date(ano, mes - 1, dia).toLocaleDateString("pt-BR",
+    { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+}
+
+function textoRetornoDemo(dados, retornoISO) {
+  const saudacao = dados.nome ? `Olá, ${dados.nome}!` : "Olá!";
+  return [
+    `${saudacao} Que tal agendar seu retorno na Lume Estética?`,
+    "",
+    `Sugestão de retorno (30 dias depois): ${formatarDataCompleta(retornoISO)}`,
+    `Último cuidado: ${dados.servico || "a confirmar"}`,
+    `Profissional: ${dados.profissional || "Sem preferência"}`,
+    "",
+    "Mensagem demonstrativa: nada foi enviado automaticamente. Responda por aqui para escolher o melhor horário."
+  ].join("\n");
+}
+
+function preencherRetornoDemo() {
+  const dados = window.agendamentoDemo || {};
+  const retornoISO = dataRetornoISO(dados.dataISO) || dataRetornoISO(dataLocalISO(new Date()));
+  const texto = textoRetornoDemo(dados, retornoISO);
+  document.getElementById("retorno-texto").textContent = texto;
+  document.getElementById("retorno-feedback").textContent = "";
+  document.getElementById("retorno-whats").href =
+    `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`;
+}
+
+function salvarUltimaVisitaDemo() {
+  const dados = window.agendamentoDemo || {};
+  if (!dados.dataISO) return;
+  try {
+    localStorage.setItem("lume-demo-ultima-visita", JSON.stringify({
+      itemId: dados.itemId || "",
+      servico: String(dados.servico || "").slice(0, 120),
+      profissional: String(dados.profissional || "Sem preferência").slice(0, 120),
+      dataISO: dados.dataISO,
+      retornoISO: dataRetornoISO(dados.dataISO)
+    }));
+    localStorage.removeItem("lume-demo-retorno-dispensado");
+  } catch { /* sem armazenamento: o retorno continua visível na confirmação */ }
+}
+
+function lerUltimaVisitaDemo() {
+  try {
+    const dados = JSON.parse(localStorage.getItem("lume-demo-ultima-visita") || "null");
+    if (!dados || typeof dados !== "object") return null;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dados.dataISO || "")) return null;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dados.retornoISO || "")) return null;
+    return {
+      itemId: typeof dados.itemId === "string" ? dados.itemId : "",
+      servico: String(dados.servico || "seu cuidado").slice(0, 120),
+      profissional: String(dados.profissional || "Sem preferência").slice(0, 120),
+      dataISO: dados.dataISO,
+      retornoISO: dados.retornoISO
+    };
+  } catch { return null; }
+}
+
+function mostrarAvisoRetorno() {
+  const visita = lerUltimaVisitaDemo();
+  const aviso = document.getElementById("avisoRetorno");
+  if (!visita || !aviso) return;
+  try {
+    if (localStorage.getItem("lume-demo-retorno-dispensado") === visita.retornoISO) return;
+  } catch { /* mostra mesmo sem conseguir ler a dispensa */ }
+  const hojeISO = dataLocalISO(new Date());
+  const quando = visita.retornoISO <= hojeISO
+    ? `a sugestão de retorno era para ${formatarDataCompleta(visita.retornoISO)}`
+    : `sugerimos retornar por volta de ${formatarDataCompleta(visita.retornoISO)} (30 dias depois da última visita demonstrativa)`;
+  document.getElementById("avisoRetornoTexto").textContent =
+    `Última visita demonstrativa: ${visita.servico}, com ${visita.profissional}, em ${formatarDataCompleta(visita.dataISO)}. Para manter a constância, ${quando}.`;
+  aviso.hidden = false;
+}
+
+document.getElementById("avisoRetornoDispensar").addEventListener("click", () => {
+  const visita = lerUltimaVisitaDemo();
+  try {
+    if (visita) localStorage.setItem("lume-demo-retorno-dispensado", visita.retornoISO);
+  } catch { /* dispensa só nesta tela */ }
+  document.getElementById("avisoRetorno").hidden = true;
+  document.getElementById("agendarTitulo").scrollIntoView({ behavior: "smooth" });
+});
+
+document.getElementById("avisoRetornoAgendar").addEventListener("click", () => {
+  const visita = lerUltimaVisitaDemo();
+  document.getElementById("avisoRetorno").hidden = true;
+  if (visita && buscarItem(visita.itemId)) campoServico.value = visita.itemId;
+  const prof = PROFISSIONAIS.find((p) => p.nome === (visita && visita.profissional));
+  if (prof) campoProfissional.value = prof.id;
+  if (visita) {
+    const hojeISO = dataLocalISO(new Date());
+    const [ano, mes, dia] = visita.retornoISO.split("-").map(Number);
+    const domingo = new Date(ano, mes - 1, dia).getDay() === 0;
+    if (visita.retornoISO >= hojeISO && visita.retornoISO <= campoData.max && !domingo) {
+      campoData.value = visita.retornoISO;
+      atualizarHorarios();
+    }
+  }
+  atualizarResumo();
+  document.getElementById("agendar").scrollIntoView({ behavior: "smooth" });
+  campoData.focus({ preventScroll: true });
+});
+
+document.getElementById("retorno-copiar").addEventListener("click", async () => {
+  const texto = document.getElementById("retorno-texto").textContent;
+  const feedback = document.getElementById("retorno-feedback");
+  try {
+    await navigator.clipboard.writeText(texto);
+    feedback.textContent = "Texto do retorno copiado.";
+  } catch {
+    feedback.textContent = "Não foi possível copiar automaticamente — selecione o texto acima e copie manualmente.";
+  }
+});
+
+mostrarAvisoRetorno();
 
 document.getElementById("lembrete-copiar").addEventListener("click", async () => {
   const texto = document.getElementById("lembrete-texto").textContent;
@@ -568,6 +794,41 @@ document.getElementById("pgto-novo").addEventListener("click", () => {
 ["pgto-fechar", "pgto-fechar-2"].forEach((id) =>
   document.getElementById(id).addEventListener("click", () =>
     document.getElementById("pgto-modal").close()));
+/* Esc fecha o dialog nativamente; ao fechar, o foco volta para quem abriu. */
+document.getElementById("pgto-modal").addEventListener("close", () => {
+  const anterior = pagamentoDemo.focoAnterior;
+  if (anterior && document.contains(anterior)) anterior.focus();
+});
+
+/* ---------- Tema claro/escuro ----------
+   Sem escolha manual, segue o aparelho (prefers-color-scheme no CSS).
+   O botão grava a preferência só neste navegador. */
+(() => {
+  const botao = document.getElementById("botaoTema");
+  const texto = document.getElementById("textoTema");
+  const icone = document.getElementById("iconeTema");
+  const midia = window.matchMedia("(prefers-color-scheme: dark)");
+  function temaAtual() {
+    const manual = document.documentElement.dataset.tema;
+    if (manual === "claro" || manual === "escuro") return manual;
+    return midia.matches ? "escuro" : "claro";
+  }
+  function refletirTema() {
+    const escuro = temaAtual() === "escuro";
+    botao.setAttribute("aria-pressed", String(escuro));
+    botao.setAttribute("aria-label", escuro ? "Ativar tema claro" : "Ativar tema escuro");
+    texto.textContent = escuro ? "Tema claro" : "Tema escuro";
+    icone.textContent = escuro ? "☀" : "☾";
+  }
+  botao.addEventListener("click", () => {
+    const novo = temaAtual() === "escuro" ? "claro" : "escuro";
+    document.documentElement.dataset.tema = novo;
+    try { localStorage.setItem("lume-demo-tema", novo); } catch { /* vale só nesta visita */ }
+    refletirTema();
+  });
+  if (midia.addEventListener) midia.addEventListener("change", refletirTema);
+  refletirTema();
+})();
 
 /* ---------- Movimento cinematográfico ----------
    Entrada em camadas, revelação por rolagem, parallax leve,
@@ -838,5 +1099,211 @@ document.getElementById("pgto-novo").addEventListener("click", () => {
       requestAnimationFrame(ciclo);
     };
     requestAnimationFrame(ciclo);
+  }
+})();
+
+/* ---------- Comparador antes/depois demonstrativo ----------
+   Texturas ilustrativas em CSS, sem foto de cliente e sem representar
+   resultado real. O controle é um slider nativo: funciona com setas
+   do teclado e anuncia a posição para leitores de tela. */
+(() => {
+  const controle = document.getElementById("comparadorControle");
+  const palco = document.querySelector(".comparador-palco");
+  if (!controle || !palco) return;
+  const atualizar = () => {
+    palco.style.setProperty("--corte", `${controle.value}%`);
+    controle.setAttribute("aria-valuetext",
+      `${controle.value}% da imagem ilustrativa de antes visível`);
+  };
+  controle.addEventListener("input", atualizar);
+  atualizar();
+})();
+
+/* ---------- Quiz rápido de procedimento ----------
+   Cruza objetivo, tempo e frequência com itens reais do catálogo
+   demonstrativo. Não é diagnóstico médico nem substitui a avaliação. */
+function sugestaoQuiz(objetivo, tempo, frequencia) {
+  if (frequencia === "pacote") {
+    if (objetivo === "corpo") return "pacote-leveza";
+    if (objetivo === "olhar") return "pacote-olhar";
+    return "pacote-renova";
+  }
+  if (objetivo === "pele-limpa") {
+    if (tempo === "curto") return AVALIACAO.id;
+    if (tempo === "medio") return "peeling-suave";
+    return "limpeza-pele";
+  }
+  if (objetivo === "vico") {
+    if (tempo === "curto") return AVALIACAO.id;
+    return "hidratacao-facial";
+  }
+  if (objetivo === "corpo") {
+    if (tempo === "curto") return AVALIACAO.id;
+    if (tempo === "longo") return "esfoliacao-corporal";
+    return frequencia === "mensal" ? "drenagem" : "massagem-relaxante";
+  }
+  // olhar
+  if (tempo === "curto") return "design-sobrancelha";
+  if (tempo === "longo") return "lash-lifting";
+  return frequencia === "mensal" ? "lash-lifting" : "design-henna";
+}
+
+(() => {
+  const form = document.getElementById("formQuiz");
+  const resultado = document.getElementById("quizResultado");
+  const erro = document.getElementById("quizErro");
+  if (!form || !resultado) return;
+  form.addEventListener("submit", (evento) => {
+    evento.preventDefault();
+    const ler = (nome) => {
+      const marcado = form.querySelector(`input[name="${nome}"]:checked`);
+      return marcado ? marcado.value : "";
+    };
+    const objetivo = ler("quiz-objetivo");
+    const tempo = ler("quiz-tempo");
+    const frequencia = ler("quiz-frequencia");
+    if (!objetivo || !tempo || !frequencia) {
+      erro.textContent = "Responda às três perguntas para ver a sugestão.";
+      erro.hidden = false;
+      resultado.hidden = true;
+      const faltante = !objetivo ? "quiz-objetivo" : !tempo ? "quiz-tempo" : "quiz-frequencia";
+      form.querySelector(`input[name="${faltante}"]`).focus();
+      return;
+    }
+    erro.hidden = true;
+    const id = sugestaoQuiz(objetivo, tempo, frequencia);
+    const item = buscarItem(id);
+    if (!item) return;
+    const duracao = item.sessoes
+      ? `${item.sessoes} sessões incluídas`
+      : `${item.detalhe} de atendimento`;
+    const motivo = item.gratuita
+      ? "Com pouco tempo disponível, o melhor começo é a avaliação gratuita: conversamos sobre sua pele e indicamos o cuidado certo, sem compromisso."
+      : frequencia === "pacote"
+        ? "Você quer constância, então um pacote combina com seu objetivo e já deixa as sessões organizadas."
+        : "Pelo seu objetivo e pelo tempo que você tem, este é o cuidado do catálogo que melhor se encaixa para começar.";
+    resultado.innerHTML = `
+      <p>Sugestão para você começar:</p>
+      <h3>${item.nome}</h3>
+      <p class="quiz-preco">${item.gratuita ? "Gratuita (R$ 0 demonstrativo)" : formatarPreco(item.preco)} · ${duracao}</p>
+      <p>${motivo}</p>
+      <p>A indicação final é confirmada na avaliação presencial. Resultados variam de pessoa para pessoa.</p>
+      <button type="button" class="botao botao-primario" id="quizAgendar">Pré-selecionar no agendamento</button>`;
+    resultado.hidden = false;
+    document.getElementById("quizAgendar").addEventListener("click", () => selecionarServico(id));
+  });
+})();
+
+/* ---------- Atendimento inicial: orçamento por perguntas rápidas ----------
+   Soma os preços do catálogo demonstrativo e monta a mensagem pronta
+   para o WhatsApp fictício. Nada é enviado sem a cliente tocar no botão. */
+(() => {
+  const lista = document.getElementById("orcLista");
+  const resumo = document.getElementById("orcResumo");
+  const whats = document.getElementById("orcWhats");
+  const copiar = document.getElementById("orcCopiar");
+  const feedback = document.getElementById("orcFeedback");
+  const objetivo = document.getElementById("orcObjetivo");
+  const prazo = document.getElementById("orcPrazo");
+  const nome = document.getElementById("orcNome");
+  if (!lista || !resumo || !whats) return;
+
+  const itens = [
+    ...SERVICOS.map((s) => ({ id: s.id, nome: s.nome, preco: s.preco, detalhe: s.duracao })),
+    ...PACOTES.map((p) => ({ id: p.id, nome: `Pacote ${p.nome}`, preco: p.preco, detalhe: `${p.sessoes} sessões` }))
+  ];
+  lista.innerHTML = itens.map((item) => `
+    <label class="orc-item">
+      <span class="orc-item-nome">
+        <input type="checkbox" value="${item.id}" data-orc-item>
+        <span>${item.nome} <small>(${item.detalhe})</small></span>
+      </span>
+      <strong>${formatarPreco(item.preco)}</strong>
+    </label>`).join("");
+
+  let mensagemAtual = "";
+  function atualizarOrcamento() {
+    const escolhidos = [...lista.querySelectorAll("[data-orc-item]:checked")]
+      .map((caixa) => itens.find((item) => item.id === caixa.value))
+      .filter(Boolean);
+    feedback.textContent = "";
+    if (escolhidos.length === 0) {
+      mensagemAtual = "";
+      resumo.innerHTML = "<p>Escolha pelo menos um cuidado para ver o resumo e o total demonstrativo.</p>";
+      whats.href = "#";
+      whats.setAttribute("aria-disabled", "true");
+      whats.tabIndex = -1;
+      copiar.disabled = true;
+      return;
+    }
+    const total = escolhidos.reduce((soma, item) => soma + item.preco, 0);
+    resumo.innerHTML = `
+      <ul>${escolhidos.map((item) =>
+        `<li><span>${item.nome} <small>(${item.detalhe})</small></span><strong>${formatarPreco(item.preco)}</strong></li>`).join("")}
+      </ul>
+      <p class="orc-total">Total demonstrativo: <strong>${formatarPreco(total)}</strong></p>
+      <p>Valor final confirmado na avaliação, sem compromisso.</p>`;
+    const linhas = [
+      `Olá, Lume Estética! ${nome.value.trim() ? `Sou ${nome.value.trim()} e ` : ""}montei um orçamento pelo site:`,
+      ""
+    ];
+    if (objetivo.value) linhas.push(`Procuro: ${objetivo.value}`);
+    linhas.push("Cuidados escolhidos:");
+    escolhidos.forEach((item) => linhas.push(`• ${item.nome} (${item.detalhe}) — ${formatarPreco(item.preco)}`));
+    linhas.push(`Total demonstrativo: ${formatarPreco(total)}`);
+    if (prazo.value) linhas.push(`Pretendo começar: ${prazo.value}`);
+    linhas.push("", "Podem me orientar sobre os próximos passos? Obrigada!");
+    mensagemAtual = linhas.join("\n");
+    whats.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensagemAtual)}`;
+    whats.setAttribute("aria-disabled", "false");
+    whats.removeAttribute("tabindex");
+    copiar.disabled = false;
+  }
+  lista.addEventListener("change", atualizarOrcamento);
+  [objetivo, prazo].forEach((campo) => campo.addEventListener("change", atualizarOrcamento));
+  nome.addEventListener("input", atualizarOrcamento);
+  copiar.addEventListener("click", async () => {
+    if (!mensagemAtual) return;
+    try {
+      await navigator.clipboard.writeText(mensagemAtual);
+      feedback.textContent = "Resumo do orçamento copiado.";
+    } catch {
+      feedback.textContent = "Não foi possível copiar automaticamente — o botão do WhatsApp já leva a mensagem pronta.";
+    }
+  });
+  atualizarOrcamento();
+})();
+
+/* ---------- Internet fraca / offline + cache ----------
+   Aviso honesto de conexão e registro protegido do service worker:
+   só em http(s) — em file:// nada é registrado e a página segue normal. */
+(() => {
+  const aviso = document.getElementById("avisoConexao");
+  function atualizarAvisoConexao() {
+    if (!aviso) return;
+    const conexao = navigator.connection || {};
+    if (!navigator.onLine) {
+      aviso.textContent = "Você está sem conexão. Se esta página já foi aberta neste aparelho, a versão salva continua visível; o agendamento pelo WhatsApp precisa de internet.";
+      aviso.hidden = false;
+    } else if (conexao.saveData || ["slow-2g", "2g"].includes(conexao.effectiveType)) {
+      aviso.textContent = "Sua conexão parece fraca. Guardamos o essencial da página neste aparelho para ela abrir mais rápido das próximas vezes.";
+      aviso.hidden = false;
+    } else {
+      aviso.hidden = true;
+    }
+  }
+  window.addEventListener("online", atualizarAvisoConexao);
+  window.addEventListener("offline", atualizarAvisoConexao);
+  if (navigator.connection && navigator.connection.addEventListener) {
+    navigator.connection.addEventListener("change", atualizarAvisoConexao);
+  }
+  atualizarAvisoConexao();
+
+  if ("serviceWorker" in navigator && /^https?:$/.test(window.location.protocol)) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js").catch(() => {
+        /* sem cache desta vez: a página continua funcionando normalmente */
+      });
+    });
   }
 })();

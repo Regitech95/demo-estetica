@@ -32,13 +32,13 @@ const SERVICOS = [
 ];
 
 const PACOTES = [
-  { id: "pacote-renova", nome: "Renova", precoDe: 407, preco: 329, destaque: false,
+  { id: "pacote-renova", nome: "Renova", precoDe: 407, preco: 329, destaque: false, sessoes: 3,
     descricao: "Para quem quer começar a cuidar da pele com constância.",
     itens: ["3 limpezas de pele profunda", "Avaliação inicial incluída", "Orientação de rotina em casa"] },
-  { id: "pacote-leveza", nome: "Leveza", precoDe: 556, preco: 449, destaque: true,
+  { id: "pacote-leveza", nome: "Leveza", precoDe: 556, preco: 449, destaque: true, sessoes: 5,
     descricao: "O queridinho de quem vive com sensação de corpo pesado.",
     itens: ["4 drenagens linfáticas corporais", "1 massagem relaxante de presente", "Horários prioritários na agenda"] },
-  { id: "pacote-olhar", nome: "Olhar em dia", precoDe: 270, preco: 219, destaque: false,
+  { id: "pacote-olhar", nome: "Olhar em dia", precoDe: 270, preco: 219, destaque: false, sessoes: 7,
     descricao: "Sobrancelha sempre desenhada, sem precisar lembrar todo mês.",
     itens: ["6 designs de sobrancelha", "1 design com henna incluído", "Lembrete de retorno pelo WhatsApp"] }
 ];
@@ -109,23 +109,65 @@ function renderizarServicos() {
 }
 
 /* ---------- Pacotes ---------- */
+/* Contador demonstrativo de sessões restantes: fica salvo só neste
+   navegador (localStorage), sem conta e sem envio para servidor. */
+function sessoesRestantes(pacote) {
+  try {
+    const salvo = Number(localStorage.getItem(`lume-demo-sessoes-${pacote.id}`));
+    if (Number.isInteger(salvo) && salvo >= 0 && salvo <= pacote.sessoes) return salvo;
+  } catch { /* navegador sem armazenamento: usa o total do pacote */ }
+  return pacote.sessoes;
+}
+
+function salvarSessoesRestantes(pacote, valor) {
+  const limitado = Math.max(0, Math.min(pacote.sessoes, valor));
+  try { localStorage.setItem(`lume-demo-sessoes-${pacote.id}`, String(limitado)); } catch { /* segue sem salvar */ }
+  const mostrador = document.getElementById(`sessoes-restantes-${pacote.id}`);
+  if (mostrador) mostrador.textContent = String(limitado);
+  const rotulo = document.getElementById(`sessoes-rotulo-${pacote.id}`);
+  if (rotulo) rotulo.textContent = limitado === 1 ? "sessão restante" : "sessões restantes";
+  return limitado;
+}
+
 function renderizarPacotes() {
-  document.getElementById("gradePacotes").innerHTML = PACOTES.map((p) => `
+  document.getElementById("gradePacotes").innerHTML = PACOTES.map((p) => {
+    const restantes = sessoesRestantes(p);
+    return `
     <article class="cartao-pacote${p.destaque ? " destaque" : ""}">
       ${p.destaque ? `<span class="selo-destaque">Mais escolhido</span>` : ""}
       <h3>Pacote ${p.nome}</h3>
       <p>${p.descricao}</p>
+      <p class="pacote-sessoes">${p.sessoes} sessões incluídas neste pacote</p>
       <ul>${p.itens.map((item) => `<li>${item}</li>`).join("")}</ul>
+      <div class="contador-sessoes" aria-label="Simulação de sessões restantes do pacote ${p.nome}">
+        <span class="contador-titulo">Simulação demonstrativa de uso</span>
+        <div class="contador-linha">
+          <button type="button" class="contador-botao" data-sessao-menos="${p.id}" aria-label="Marcar uma sessão do pacote ${p.nome} como usada">−</button>
+          <strong class="contador-valor"><span id="sessoes-restantes-${p.id}">${restantes}</span> <span id="sessoes-rotulo-${p.id}">${restantes === 1 ? "sessão restante" : "sessões restantes"}</span></strong>
+          <button type="button" class="contador-botao" data-sessao-mais="${p.id}" aria-label="Devolver uma sessão ao pacote ${p.nome}">+</button>
+        </div>
+        <span class="contador-nota">Controle local de demonstração, salvo neste navegador. Numa clínica real, o saldo viria do cadastro da cliente.</span>
+      </div>
       <div class="pacote-preco">
         <span class="de">${formatarPreco(p.precoDe)}</span>
         <strong>${formatarPreco(p.preco)}</strong>
         <span>parcelável no cartão — condições no agendamento</span>
       </div>
       <button type="button" class="botao ${p.destaque ? "botao-primario" : "botao-secundario"}" data-agendar="${p.id}">Quero este pacote</button>
-    </article>`).join("");
+    </article>`;
+  }).join("");
 
   document.querySelectorAll("#gradePacotes [data-agendar]").forEach((botao) => {
     botao.addEventListener("click", () => selecionarServico(botao.dataset.agendar));
+  });
+  document.querySelectorAll("[data-sessao-menos], [data-sessao-mais]").forEach((botao) => {
+    botao.addEventListener("click", () => {
+      const id = botao.dataset.sessaoMenos || botao.dataset.sessaoMais;
+      const pacote = PACOTES.find((p) => p.id === id);
+      if (!pacote) return;
+      const atual = sessoesRestantes(pacote);
+      salvarSessoesRestantes(pacote, atual + (botao.dataset.sessaoMais ? 1 : -1));
+    });
   });
 }
 
@@ -147,7 +189,7 @@ function buscarItem(id) {
   const servico = SERVICOS.find((s) => s.id === id);
   if (servico) return { nome: servico.nome, preco: servico.preco, detalhe: servico.duracao };
   const pacote = PACOTES.find((p) => p.id === id);
-  if (pacote) return { nome: `Pacote ${pacote.nome}`, preco: pacote.preco, detalhe: "pacote" };
+  if (pacote) return { nome: `Pacote ${pacote.nome}`, preco: pacote.preco, detalhe: "pacote", sessoes: pacote.sessoes };
   return null;
 }
 
@@ -220,6 +262,7 @@ function atualizarResumo() {
     return;
   }
   let texto = `Você escolheu <strong>${item.nome}</strong> — ${formatarPreco(item.preco)}`;
+  if (item.sessoes) texto += ` (${item.sessoes} sessões incluídas)`;
   if (campoData.value && campoHorario.value) {
     texto += `, com preferência para <strong>${formatarDataBR(campoData.value)} às ${campoHorario.value.replace(":", "h")}</strong>`;
   } else if (campoData.value) {
@@ -274,6 +317,14 @@ document.getElementById("formAgendar").addEventListener("submit", (evento) => {
   ];
   if (obs) linhas.push(`Observações: ${obs}`);
   linhas.push("", "Podem confirmar a disponibilidade? Obrigada!");
+
+  // Guarda a escolha para montar o lembrete na tela de confirmação.
+  window.agendamentoDemo = {
+    servico: item.nome,
+    data: formatarDataBR(campoData.value),
+    horario: campoHorario.value.replace(":", "h"),
+    nome
+  };
 
   // Etapa de pagamento demonstrativa antes de confirmar pelo WhatsApp.
   abrirPagamentoDemo(item.preco,
@@ -471,8 +522,40 @@ document.getElementById("pgto-confirmar").addEventListener("click", () => {
   // Limpa os campos do cartão de teste assim que a simulação termina.
   ["pgto-cartao-numero", "pgto-cartao-nome", "pgto-cartao-validade", "pgto-cartao-cvv"]
     .forEach((id) => { document.getElementById(id).value = ""; });
+  preencherLembreteDemo();
   document.getElementById("pgto-etapa").hidden = true;
   document.getElementById("pgto-confirmacao").hidden = false;
+});
+
+/* Lembrete do horário: mensagem pronta para a cliente guardar ou
+   encaminhar. É demonstrativo — nada é enviado automaticamente. */
+function preencherLembreteDemo() {
+  const dados = window.agendamentoDemo || {};
+  const saudacao = dados.nome ? `Olá, ${dados.nome}!` : "Olá!";
+  const texto = [
+    `${saudacao} Este é o lembrete do seu horário na Lume Estética:`,
+    "",
+    `Serviço: ${dados.servico || "a confirmar"}`,
+    `Data: ${dados.data || "a confirmar"}`,
+    `Horário: ${dados.horario || "a confirmar"}`,
+    "",
+    "Se precisar remarcar, avise com pelo menos 4 horas de antecedência. Até lá!"
+  ].join("\n");
+  document.getElementById("lembrete-texto").textContent = texto;
+  document.getElementById("lembrete-feedback").textContent = "";
+  document.getElementById("lembrete-whats").href =
+    `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`;
+}
+
+document.getElementById("lembrete-copiar").addEventListener("click", async () => {
+  const texto = document.getElementById("lembrete-texto").textContent;
+  const feedback = document.getElementById("lembrete-feedback");
+  try {
+    await navigator.clipboard.writeText(texto);
+    feedback.textContent = "Texto do lembrete copiado.";
+  } catch {
+    feedback.textContent = "Não foi possível copiar automaticamente — selecione o texto acima e copie manualmente.";
+  }
 });
 
 document.getElementById("pgto-enviar-whats").addEventListener("click", () => {

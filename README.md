@@ -8,9 +8,13 @@ Site demonstrativo de portfólio para uma clínica de estética fictícia, criad
 
 - **Hero elegante** com foto do ambiente, chamada acolhedora e horários em destaque
 - **Serviços com preços e duração**: 12 cuidados em 4 categorias (facial, corporal, depilação, sobrancelha e olhar), com filtro por categoria e selo nos mais procurados
-- **Pacotes** com preço de/por e itens incluídos, incluindo um pacote em destaque
+- **Pacotes** com preço de/por, itens incluídos e **sessões incluídas em destaque**, incluindo um pacote em destaque
+- **Contador demonstrativo de sessões restantes** em cada pacote: botões −/+ simulam o uso das sessões e o saldo fica salvo só no navegador (`localStorage`), rotulado como simulação local
 - **Agendamento pelo WhatsApp**: a cliente escolhe serviço ou pacote, data e horário de preferência, nome e observações — a página monta a mensagem completa e abre o WhatsApp pronta para enviar
-- **Horários inteligentes**: sábado com grade reduzida, domingo bloqueado com aviso gentil, horários já passados escondidos no dia de hoje e limite de 60 dias para agendar
+- **Lembrete do horário**: na tela de confirmação, a página monta uma mensagem pronta de lembrete com serviço, data e horário, com botão para abrir no WhatsApp (número fictício) e opção de copiar o texto — demonstrativo, sem envio automático
+- **Barra fixa no celular** com "Agendar horário" e "Ver pacotes" sempre visíveis, com espaço reservado no fim da página para não cobrir o conteúdo
+- **Prova social honesta e demonstrativa**: seção que mostra o que dá para conferir na própria página (preço visível, avaliação prévia, sem promessa de resultado) e deixa claro que depoimentos reais só entrariam com autorização — nenhum depoimento, nome ou avaliação fictícia
+- **Horários que se ajustam ao dia**: sábado com grade reduzida, domingo bloqueado com aviso gentil, horários já passados escondidos no dia de hoje e limite de 60 dias para agendar
 - **Resumo ao vivo** da escolha antes de enviar, com mensagens de erro claras e acessíveis
 - **Etapa de pagamento demonstrativa** ao fechar o agendamento: Pix, cartão de crédito com parcelas ou pagar no local, com tela de confirmação antes de enviar pelo WhatsApp
 - **Seção sobre** com fotos, diferenciais e posicionamento honesto sobre resultados
@@ -24,7 +28,7 @@ Site demonstrativo de portfólio para uma clínica de estética fictícia, criad
 - Fontes Cormorant Garamond e Jost (Google Fonts)
 - SEO básico: meta description, Open Graph e dados estruturados (JSON-LD) de negócio de beleza
 - Acessibilidade: foco visível, link para pular ao conteúdo, contagem de resultados anunciada para leitores de tela, FAQ com `details/summary`
-- Imagens em WebP otimizadas para web
+- Imagens em WebP otimizadas para web, com carregamento preguiçoso (`loading="lazy"`) e decodificação assíncrona (`decoding="async"`) fora do hero, e pré-carregamento da imagem principal
 
 ## Como rodar
 

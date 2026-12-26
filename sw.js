@@ -1,12 +1,14 @@
 // Lume Estética (demonstração) — cache para internet fraca/offline.
 // Guarda só o essencial da própria página, neste aparelho.
 // Para atualizar o conteúdo guardado, troque a versão abaixo.
-const CACHE = "lume-estetica-demo-v1";
+const CACHE = "lume-estetica-demo-v2";
 const ESSENCIAIS = [
   "./",
   "index.html",
   "estilo.css",
   "script.js",
+  "seguranca.css",
+  "seguranca.js",
   "imagens/hero-clinica.webp",
   "imagens/facial.webp",
   "imagens/sobrancelha.webp"
